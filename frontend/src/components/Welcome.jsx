@@ -18,18 +18,25 @@ const Welcome = ({ session, updateSession, goToStep }) => {
   const [showVoiceCallModal, setShowVoiceCallModal] = useState(false)
 
   useEffect(() => {
-    // Play welcome voice greeting on mount
-    if (!voicePlayed) {
-      const playWelcome = async () => {
-        try {
-          await voiceService.welcomeUser()
+    // Play the welcome greeting after the page has loaded.
+    if (voicePlayed) return
+
+    let isMounted = true
+
+    const timer = setTimeout(async () => {
+      try {
+        await voiceService.welcomeUser()
+        if (isMounted) {
           setVoicePlayed(true)
-        } catch (error) {
-          console.error('Error playing welcome voice:', error)
         }
+      } catch (error) {
+        console.error('Error playing welcome voice:', error)
       }
-      // Small delay to let page load
-      setTimeout(playWelcome, 1000)
+    }, 1000)
+
+    return () => {
+      isMounted = false
+      clearTimeout(timer)
     }
   }, [voicePlayed])
 
